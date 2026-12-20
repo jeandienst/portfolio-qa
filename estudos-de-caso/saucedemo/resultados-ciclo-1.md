@@ -1,4 +1,4 @@
-# Casos e resultados
+# Casos e resultados 
 
 Data — 19/12/2026. Ambiente — navegador web integrado.
 
