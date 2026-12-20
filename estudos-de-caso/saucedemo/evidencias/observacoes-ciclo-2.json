@@ -1,0 +1,20 @@
+{
+  "remocaoCatalogo": {
+    "indicador": "2",
+    "botaoMochila": 1,
+    "itens": [
+      "Sauce Labs Backpack",
+      "Sauce Labs Bike Light"
+    ]
+  },
+  "sobrenomeVazio": "Open Menu\nSwag Labs\n1\nCheckout: Overview\nQTYDescription\n1\nSauce Labs Bike Light\nA red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.\n$9.99\nPayment Information:\nSauceCard #31337\nShipping Information:\nFree Pony Express Delivery!\nPrice Total\nItem total: $9.99\nTax: $0.80\nTotal: $10.79\nCancel\nFinish\nX\nFacebook\nLinkedIn\n© 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy",
+  "visual": {
+    "precoCatalogo": "$60.13",
+    "precoCarrinho": "$29.99"
+  },
+  "tempoLoginMs": [
+    5132,
+    5161,
+    5210
+  ]
+}
