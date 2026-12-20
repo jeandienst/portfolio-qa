@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "Fake Store API — catálogo e carrinho",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Validações funcionais de leitura. Limite de tempo é um parâmetro de teste."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://fakestoreapi.com"
+    },
+    {
+      "key": "limiteMs",
+      "value": "10000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Listar catálogo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tempo abaixo do limite configurado', () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('limiteMs'))));",
+              "const validProduct = p => p && Number.isInteger(p.id) && p.id > 0 && typeof p.title === 'string' && p.title.trim().length > 0 && Number.isFinite(p.price) && p.price >= 0;",
+              "const products = pm.response.json();",
+              "pm.test('Catálogo contém produtos válidos', () => { pm.expect(products).to.be.an('array').that.is.not.empty; products.forEach(p => pm.expect(validProduct(p)).to.equal(true)); });",
+              "pm.test('IDs do catálogo são únicos', () => pm.expect(new Set(products.map(p => p.id)).size).to.equal(products.length));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Consultar produto 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tempo abaixo do limite configurado', () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('limiteMs'))));",
+              "const validProduct = p => p && Number.isInteger(p.id) && p.id > 0 && typeof p.title === 'string' && p.title.trim().length > 0 && Number.isFinite(p.price) && p.price >= 0;",
+              "const p = pm.response.json();",
+              "pm.test('Produto solicitado e preço não negativo', () => { pm.expect(p.id).to.equal(1); pm.expect(validProduct(p)).to.equal(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Filtrar categoria",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/category/electronics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tempo abaixo do limite configurado', () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('limiteMs'))));",
+              "const validProduct = p => p && Number.isInteger(p.id) && p.id > 0 && typeof p.title === 'string' && p.title.trim().length > 0 && Number.isFinite(p.price) && p.price >= 0;",
+              "const products = pm.response.json();",
+              "pm.test('Itens pertencem à categoria solicitada', () => { pm.expect(products).to.be.an('array').that.is.not.empty; products.forEach(p => { pm.expect(validProduct(p)).to.equal(true); pm.expect(p.category).to.equal('electronics'); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Consultar carrinho 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tempo abaixo do limite configurado', () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('limiteMs'))));",
+              "const cart = pm.response.json();",
+              "pm.test('Carrinho solicitado contém itens e quantidades positivas', () => { pm.expect(cart.id).to.equal(1); pm.expect(cart.products).to.be.an('array').that.is.not.empty; cart.products.forEach(p => { pm.expect(Number.isInteger(p.productId) && p.productId > 0).to.equal(true); pm.expect(Number.isInteger(p.quantity) && p.quantity > 0).to.equal(true); }); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
