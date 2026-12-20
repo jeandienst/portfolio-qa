@@ -1,0 +1,50 @@
+Data UTC: 2026-12-20T16:34:00.5737008Z
+Servidor: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+Comando: psql -X -h 127.0.0.1 -p 55439 -U qa_local -d postgres -f executar.sql
+Codigo de saida: 0
+
+Cenario local de cancelamento de pedido
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+INSERT 0 2
+INSERT 0 3
+INSERT 0 2
+CREATE FUNCTION
+ cancelado_na_primeira_chamada 
+-------------------------------
+ t
+(1 row)
+
+ cancelado_na_repeticao 
+------------------------
+ f
+(1 row)
+
+ id  |  status   
+-----+-----------
+ 101 | cancelado
+(1 row)
+
+ pedido_id |  status   
+-----------+-----------
+       101 | estornado
+(1 row)
+
+ produto_id |  nome   | comprada | devolvida | estoque_atual 
+------------+---------+----------+-----------+---------------
+          1 | Mochila |        2 |         2 |            10
+          2 | Luz     |        1 |         1 |             5
+(2 rows)
+
+ pedido_id | produto_id | quantidade | devolvida 
+-----------+------------+------------+-----------
+(0 rows)
+
+DO
+ROLLBACK
+Verificacoes concluidas; dados temporarios descartados.
