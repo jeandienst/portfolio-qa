@@ -1,0 +1,11 @@
+{
+  "name": "qa-fakestore-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "newman run collection.postman_collection.json --reporters cli,json --reporter-json-export resultados/newman.json"
+  },
+  "devDependencies": {
+    "newman": "6.2.1"
+  }
+}
