@@ -1,0 +1,32 @@
+[
+  {
+    "tentativa": 1,
+    "perfil": "standard_user",
+    "milissegundos": 308
+  },
+  {
+    "tentativa": 1,
+    "perfil": "performance_glitch_user",
+    "milissegundos": 5142
+  },
+  {
+    "tentativa": 2,
+    "perfil": "standard_user",
+    "milissegundos": 177
+  },
+  {
+    "tentativa": 2,
+    "perfil": "performance_glitch_user",
+    "milissegundos": 5130
+  },
+  {
+    "tentativa": 3,
+    "perfil": "standard_user",
+    "milissegundos": 207
+  },
+  {
+    "tentativa": 3,
+    "perfil": "performance_glitch_user",
+    "milissegundos": 5189
+  }
+]
