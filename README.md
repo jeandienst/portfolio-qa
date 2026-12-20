@@ -1,4 +1,4 @@
-# Portfólio de Quality Assurance
+# Portfólio de Quality Assurance.
 
 Estudos demonstrativos de QA funcional, integração e validação de dados. Os resultados identificam o ambiente, as evidências e os limites de cada exercício.
 
