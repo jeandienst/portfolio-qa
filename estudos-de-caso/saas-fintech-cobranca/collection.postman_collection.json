@@ -1,0 +1,320 @@
+{
+  "info": {
+    "name": "Cobrança recorrente simulada",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3217"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar faturas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/faturas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.dataReferencia).to.eql('2026-01-15'); pm.expect(j.faturas.find(f=>f.id===1002).status).to.eql('VENCIDA'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar fatura aberta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/faturas/1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.valorCentavos).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeitar pagamento parcial",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/faturas/1001/pagamentos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":100,\"referencia\":\"parcial\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(422));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.erro.codigo).to.eql('VALOR_DIVERGENTE'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagar integralmente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/faturas/1001/pagamentos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":12990,\"referencia\":\"pag-01\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(201));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.fatura.status).to.eql('PAGA'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repetir pagamento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/faturas/1001/pagamentos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":12990,\"referencia\":\"pag-01\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.reutilizado).to.eql(true); pm.expect(j.fatura.pagamentos.length).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelar vencida",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/faturas/1002/cancelamento"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.fatura.status).to.eql('CANCELADA'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar cancelamento paga",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/faturas/1001/cancelamento"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(409));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.erro.codigo).to.eql('ESTADO_INVALIDO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar assinaturas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/assinaturas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Assinatura ativa\", ()=>{ pm.expect(j.assinaturas.find(a=>a.id===1).status).to.eql(\"ATIVA\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renovar assinatura ativa",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/assinaturas/1/renovacao"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(201));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de renovação\", ()=>{ pm.expect(j.fatura.ciclo).to.eql('2026-02'); pm.expect(j.fatura.assinaturaId).to.eql(1); pm.expect(j.reutilizado).to.eql(false); pm.expect(j.fatura.valorCentavos).to.eql(12990); pm.expect(j.fatura.vencimento).to.eql('2026-02-10'); pm.collectionVariables.set('faturaRenovada', String(j.fatura.id)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repetir renovação",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/assinaturas/1/renovacao"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de renovação\", ()=>{ pm.expect(j.reutilizado).to.eql(true); pm.expect(String(j.fatura.id)).to.eql(pm.collectionVariables.get('faturaRenovada')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar assinatura cancelada",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/assinaturas/2/renovacao"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(409));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de renovação\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assinatura inexistente",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/assinaturas/9999/renovacao"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(404));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Regra de renovação\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
