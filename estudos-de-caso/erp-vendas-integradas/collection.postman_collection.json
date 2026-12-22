@@ -1,0 +1,446 @@
+{
+  "info": {
+    "name": "ERP vendas integradas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3218"
+    }
+  ],
+  "item": [
+    {
+      "name": "Consultar venda de origem",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vendas/5001",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Vínculo da venda\", ()=>{ pm.expect(j.pedidoId).to.eql(1001); pm.expect(j.totalCentavos).to.eql(25980); pm.collectionVariables.set('vendaOrigem',JSON.stringify(j)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar pedidos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/pedidos",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar estoque",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/estoque",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faturar pedido",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1001/faturamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(201));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.venda).to.eql(JSON.parse(pm.collectionVariables.get(\"vendaOrigem\"))); pm.expect(j.pedido.vendaId).to.eql(5001); pm.expect(j.estoque[0].quantidadeDisponivel).to.eql(8); pm.expect(j.recebivel.valorCentavos).to.eql(25980); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repetir faturamento",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1001/faturamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.reutilizado).to.eql(true); pm.expect(j.estoque[0].quantidadeDisponivel).to.eql(8); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar estoque insuficiente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1002/faturamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(422));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.erro.codigo).to.eql('ESTOQUE_INSUFICIENTE'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar baixa parcial",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/recebiveis/3001/baixa",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":100,\"referencia\":\"parcial\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(422));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liquidar recebível",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/recebiveis/3001/baixa",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":25980,\"referencia\":\"baixa-1\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(201));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.recebivel.status).to.eql('PAGO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repetir baixa",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/recebiveis/3001/baixa",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":25980,\"referencia\":\"baixa-1\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.recebivel.baixas.length).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar referência divergente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/recebiveis/3001/baixa",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"valorCentavos\":1,\"referencia\":\"baixa-1\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(409));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar cancelamento pago",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1001/cancelamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(409));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faturar outro pedido",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1003/faturamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(201));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelar faturamento",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1003/cancelamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.estoque[0].quantidadeDisponivel).to.eql(3); pm.expect(j.recebivel.status).to.eql('CANCELADO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repetir cancelamento",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pedidos/1003/cancelamento",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.estoque[0].quantidadeDisponivel).to.eql(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar visão integrada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/pedidos/1003/visao-integrada",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{ pm.expect(j.pedido.status).to.eql('CANCELADO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar recebíveis",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/recebiveis",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j=pm.response.json();",
+              "pm.test(\"Regra de negócio\", ()=>{  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conferir snapshot após cancelamento",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/pedidos/1003/visao-integrada",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(200));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Vínculo da venda\", ()=>{ pm.expect(j.venda.id).to.eql(j.pedido.vendaId); pm.expect(j.venda.totalCentavos).to.eql(7990); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Venda inexistente",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vendas/9999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", ()=>pm.response.to.have.status(404));",
+              "pm.test(\"Tempo abaixo de 2000 ms\", ()=>pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const j = pm.response.json();",
+              "pm.test(\"Vínculo da venda\", ()=>{ pm.expect(j.erro.codigo).to.eql('VENDA_NAO_ENCONTRADA'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
