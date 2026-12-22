@@ -1,0 +1,14 @@
+{
+  "name": "erp-vendas-integradas-simulado",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test testes/vendas.test.mjs",
+    "test:postman": "node scripts/executar-postman.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "newman": "6.2.1" }
+}
+
