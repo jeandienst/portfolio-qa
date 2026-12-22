@@ -20,7 +20,7 @@ As prioridades são estimativas para este estudo. A probabilidade das falhas e s
 
 | Verificação | Estado | Registro |
 | --- | --- | --- |
-| Catálogo, carrinho e checkout padrão | Executado | [Ciclo 1](resultados.md) |
+| Catálogo, carrinho e checkout padrão | Executado | [Ciclo 1](resultados-ciclo-1.md) |
 | Imagens no perfil de problemas | Executado em Name (A to Z) | [BUG-01](defeitos/BUG-01.md) |
 | Adição e remoção com `error_user` | Executado para a remoção de itens | [Ciclo 2](resultados-ciclo-2.md) |
 | Preços com `visual_user` | Executado | [BUG-04](defeitos/BUG-04.md) |
