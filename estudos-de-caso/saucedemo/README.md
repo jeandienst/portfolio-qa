@@ -6,7 +6,7 @@ Avaliação do catálogo, carrinho e checkout simulado do [SauceDemo](https://ww
 
 - [Regras, riscos e perguntas de refinamento](regras-e-riscos.md)
 - [Plano de testes](plano-de-testes.md)
-- [Resultados do primeiro ciclo](resultados.md) e [segundo ciclo](resultados-ciclo-2.md)
+- [Resultados do primeiro ciclo](resultados-ciclo-1.md) e [segundo ciclo](resultados-ciclo-2.md)
 - [Usabilidade em tela pequena, preferência escura e rede lenta](ux.md)
 - [Automação com Playwright](automacao/README.md)
 
