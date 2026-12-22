@@ -1,0 +1,33 @@
+{"metodo":"GET","rota":"/faturas","status":200,"dados":{"dataReferencia":"2026-01-15","faturas":[{"id":1001,"valorCentavos":12990,"vencimento":"2026-01-20","status":"ABERTA","pagamentos":[]},{"id":1002,"valorCentavos":7990,"vencimento":"2026-01-10","status":"VENCIDA","pagamentos":[]},{"id":1003,"valorCentavos":4500,"vencimento":"2026-01-12","status":"PAGA","pagamentos":[{"referencia":"pagamento-inicial-1003","valorCentavos":4500}]},{"id":1004,"valorCentavos":8900,"vencimento":"2026-01-25","status":"CANCELADA","pagamentos":[]},{"id":1005,"valorCentavos":1000,"vencimento":"2026-01-15","status":"ABERTA","pagamentos":[]}]}}
+✔ CT01 RN01 vencimento e valores em centavos (64.0479ms)
+{"metodo":"POST","rota":"/faturas/1001/pagamentos","corpo":{"valorCentavos":100,"referencia":"parcial"},"status":422,"dados":{"erro":{"codigo":"VALOR_DIVERGENTE","mensagem":"O pagamento deve corresponder ao valor integral da fatura."}}}
+{"metodo":"GET","rota":"/faturas/1001","status":200,"dados":{"id":1001,"valorCentavos":12990,"vencimento":"2026-01-20","status":"ABERTA","pagamentos":[]}}
+✔ CT02 RN02 valor parcial rejeitado sem alterar fatura (20.351ms)
+{"metodo":"POST","rota":"/faturas/1001/pagamentos","corpo":{"valorCentavos":12990,"referencia":"pag-01"},"status":201,"dados":{"fatura":{"id":1001,"valorCentavos":12990,"vencimento":"2026-01-20","status":"PAGA","pagamentos":[{"referencia":"pag-01","valorCentavos":12990}]},"pagamento":{"referencia":"pag-01","valorCentavos":12990},"reutilizado":false}}
+{"metodo":"POST","rota":"/faturas/1001/pagamentos","corpo":{"valorCentavos":12990,"referencia":"pag-01"},"status":200,"dados":{"fatura":{"id":1001,"valorCentavos":12990,"vencimento":"2026-01-20","status":"PAGA","pagamentos":[{"referencia":"pag-01","valorCentavos":12990}]},"pagamento":{"referencia":"pag-01","valorCentavos":12990},"reutilizado":true}}
+{"metodo":"POST","rota":"/faturas/1001/pagamentos","corpo":{"valorCentavos":100,"referencia":"pag-01"},"status":409,"dados":{"erro":{"codigo":"REFERENCIA_DIVERGENTE","mensagem":"Referência já utilizada com outro valor."}}}
+✔ CT03 RN03 RN05 pagamento integral e repetição (17.3113ms)
+{"metodo":"POST","rota":"/faturas/1001/cancelamento","status":200,"dados":{"fatura":{"id":1001,"valorCentavos":12990,"vencimento":"2026-01-20","status":"CANCELADA","pagamentos":[]}}}
+{"metodo":"POST","rota":"/faturas/1002/cancelamento","status":200,"dados":{"fatura":{"id":1002,"valorCentavos":7990,"vencimento":"2026-01-10","status":"CANCELADA","pagamentos":[]}}}
+✔ CT04 RN04 cancelamento de aberta e vencida (13.3095ms)
+{"metodo":"POST","rota":"/faturas/1003/cancelamento","status":409,"dados":{"erro":{"codigo":"ESTADO_INVALIDO","mensagem":"Somente faturas abertas ou vencidas podem ser canceladas."}}}
+{"metodo":"POST","rota":"/faturas/1004/cancelamento","status":409,"dados":{"erro":{"codigo":"ESTADO_INVALIDO","mensagem":"Somente faturas abertas ou vencidas podem ser canceladas."}}}
+✔ CT05 RN04 faturas pagas e canceladas recusam cancelamento (10.4307ms)
+{"metodo":"POST","rota":"/faturas/1001/pagamentos","corpo":{"valorCentavos":-1,"referencia":""},"status":400,"dados":{"erro":{"codigo":"PAGAMENTO_INVALIDO","mensagem":"Informe valor inteiro positivo em centavos e referência."}}}
+{"metodo":"GET","rota":"/faturas/9999","status":404,"dados":{"erro":{"codigo":"FATURA_NAO_ENCONTRADA","mensagem":"Fatura não encontrada."}}}
+✔ CT06 RN02 entradas inválidas e fatura inexistente (10.4893ms)
+{"metodo":"GET","rota":"/assinaturas","status":200,"dados":{"dataReferencia":"2026-01-15","assinaturas":[{"id":1,"status":"ATIVA","valorCentavos":12990},{"id":2,"status":"CANCELADA","valorCentavos":7990}]}}
+{"metodo":"POST","rota":"/assinaturas/1/renovacao","status":201,"dados":{"fatura":{"id":1006,"assinaturaId":1,"ciclo":"2026-02","valorCentavos":12990,"vencimento":"2026-02-10","status":"ABERTA","pagamentos":[]},"reutilizado":false}}
+{"metodo":"POST","rota":"/assinaturas/1/renovacao","status":200,"dados":{"fatura":{"id":1006,"assinaturaId":1,"ciclo":"2026-02","valorCentavos":12990,"vencimento":"2026-02-10","status":"ABERTA","pagamentos":[]},"reutilizado":true}}
+✔ CT07 RN06 renovação gera uma única fatura por ciclo (10.3368ms)
+{"metodo":"POST","rota":"/assinaturas/2/renovacao","status":409,"dados":{"erro":{"codigo":"ASSINATURA_CANCELADA","mensagem":"A assinatura cancelada não pode ser renovada."}}}
+{"metodo":"POST","rota":"/assinaturas/9999/renovacao","status":404,"dados":{"erro":{"codigo":"ASSINATURA_NAO_ENCONTRADA","mensagem":"Assinatura não encontrada."}}}
+✔ CT08 RN06 renovação recusada para cancelada ou inexistente (9.8886ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 358.1524
