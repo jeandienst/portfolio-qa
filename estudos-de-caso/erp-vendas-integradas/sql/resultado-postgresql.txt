@@ -1,0 +1,39 @@
+Versao: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+Codigo de saida: 0
+
+Conciliacao ERP - dados sinteticos
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+INSERT 0 3
+INSERT 0 3
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 3
+CREATE VIEW
+ tipo | referencia 
+------+------------
+(0 rows)
+
+DO
+SAVEPOINT
+UPDATE 1
+        tipo        | referencia 
+--------------------+------------
+ baixa_incompativel |       3003
+ valor_recebivel    |       3003
+(2 rows)
+
+DO
+ROLLBACK
+ROLLBACK
+Conciliacao ERP concluida.
