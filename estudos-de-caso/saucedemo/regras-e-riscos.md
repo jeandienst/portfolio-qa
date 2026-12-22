@@ -4,7 +4,7 @@
 
 O estudo usa o [SauceDemo](https://www.saucedemo.com/) para avaliar a jornada de catálogo, carrinho e checkout simulado. O objetivo é ajudar a evitar escolhas incorretas, itens indesejados e divergências de valor. Não há confirmação de cobrança, estoque real ou política fiscal neste estudo.
 
-O mapa combina comportamentos esperados a partir do fluxo demonstrativo com hipóteses para uma operação comercial. As hipóteses exigem validação do Product Manager (PM) antes de virarem critérios de aceite. Os casos citados estão nos [resultados do ciclo 1](resultados.md) e nos [resultados do ciclo 2](resultados-ciclo-2.md).
+O mapa combina comportamentos esperados a partir do fluxo demonstrativo com hipóteses para uma operação comercial. As hipóteses exigem validação do Product Manager (PM) antes de virarem critérios de aceite. Os casos citados estão nos [resultados do ciclo 1](resultados-ciclo-1.md) e nos [resultados do ciclo 2](resultados-ciclo-2.md).
 
 ## Mapa de regras
 
