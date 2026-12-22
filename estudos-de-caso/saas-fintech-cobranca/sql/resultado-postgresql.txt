@@ -1,0 +1,27 @@
+Versao: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+Codigo de saida: 0
+
+Conciliacao de faturas SaaS - dados sinteticos
+BEGIN
+CREATE TABLE
+CREATE TABLE
+INSERT 0 4
+INSERT 0 2
+CREATE VIEW
+ tipo | fatura_id 
+------+-----------
+(0 rows)
+
+DO
+SAVEPOINT
+INSERT 0 1
+              tipo              | fatura_id 
+--------------------------------+-----------
+ liquidacao_incompativel        |       101
+ referencia_liquidada_duplicada |       101
+(2 rows)
+
+DO
+ROLLBACK
+ROLLBACK
+Conciliacao e controle negativo concluidos.
